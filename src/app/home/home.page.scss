@@ -1,0 +1,20 @@
+.empty {
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--ion-color-medium);
+}
+
+/* Texto solo para lectores de pantalla (regiones aria-live) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+ion-item-option:focus-visible { outline: 3px solid #ffffff; outline-offset: -3px; }

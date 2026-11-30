@@ -1,0 +1,31 @@
+:host { display: block; width: 100%; }
+
+.pkg {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 0 8px 12px;
+  border-left: 6px solid var(--ion-color-medium);
+
+  &--in_transit { border-left-color: var(--ion-color-tertiary); }
+  &--inspected { border-left-color: var(--ion-color-success); }
+  &--rejected { border-left-color: var(--ion-color-danger); }
+
+  &__code { margin: 0; font-size: 1.1rem; font-weight: 700; }
+  &__meta { margin: 2px 0 0; font-size: 0.85rem; color: var(--ion-color-medium); }
+  &__badges { display: flex; gap: 6px; margin-top: 6px; }
+  &__actions { display: flex; flex-direction: row; flex-shrink: 0; }
+
+  /* WCAG 2.5.8 / ergonomía industrial (guantes): objetivo táctil mínimo de 48x48 px */
+  &__btn {
+    min-width: 48px;
+    min-height: 48px;
+    --padding-start: 0;
+    --padding-end: 0;
+    font-size: 1.75rem;
+
+    &:focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; border-radius: 8px; }
+  }
+}

@@ -1,0 +1,28 @@
+<article class="pkg" [class]="'pkg pkg--' + pkg.status.toLowerCase()">
+  <div class="pkg__info">
+    <h2 class="pkg__code">{{ pkg.trackingCode }}</h2>
+    <p class="pkg__meta">{{ pkg.destinationHub }} · {{ pkg.weightKg | number: '1.1-1' }} kg</p>
+    <p class="pkg__meta">
+      <time [attr.datetime]="pkg.timestamp.toISOString()">{{ pkg.timestamp | date: 'dd/MM/yyyy HH:mm' }}</time>
+    </p>
+    <div class="pkg__badges">
+      <ion-badge [color]="pkg.priority === 'CRITICAL' ? 'danger' : pkg.priority === 'STANDARD' ? 'warning' : 'medium'">
+        {{ pkg.priority }}
+      </ion-badge>
+      <ion-badge [color]="pkg.status === 'INSPECTED' ? 'success' : pkg.status === 'REJECTED' ? 'danger' : 'tertiary'">
+        {{ statusLabels[pkg.status] }}
+      </ion-badge>
+    </div>
+  </div>
+
+  <div class="pkg__actions">
+    <ion-button fill="clear" color="success" class="pkg__btn" [disabled]="pkg.status === 'INSPECTED'"
+      [attr.aria-label]="'Marcar paquete ' + pkg.trackingCode + ' como inspeccionado'" (click)="mark('INSPECTED')">
+      <ion-icon slot="icon-only" name="checkmark-circle-outline" aria-hidden="true"></ion-icon>
+    </ion-button>
+    <ion-button fill="clear" color="danger" class="pkg__btn" [disabled]="pkg.status === 'REJECTED'"
+      [attr.aria-label]="'Marcar paquete ' + pkg.trackingCode + ' como rechazado'" (click)="mark('REJECTED')">
+      <ion-icon slot="icon-only" name="close-circle-outline" aria-hidden="true"></ion-icon>
+    </ion-button>
+  </div>
+</article>

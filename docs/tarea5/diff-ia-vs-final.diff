@@ -1,0 +1,84 @@
+--- docs/tarea5/respuesta-ia.home.page.ts	2026-11-30 09:37:30.589206363 +0000
++++ src/app/home/home.page.ts	2026-11-30 09:37:37.852249391 +0000
+@@ -1,39 +1,52 @@
+-// RESPUESTA ORIGINAL DE LA IA (sin modificar). NO forma parte de la compilación.
+-import { Component, OnInit } from '@angular/core';
+-import { Subject, of } from 'rxjs';
+-import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
++import { Component, computed, inject, signal } from '@angular/core';
++import {
++  IonContent, IonHeader, IonItem, IonItemOption, IonItemOptions, IonItemSliding, IonList,
++  IonSearchbar, IonSelect, IonSelectOption, IonTitle, IonToolbar,
++  SearchbarCustomEvent, SelectCustomEvent,
++} from '@ionic/angular/standalone';
++import { PackagePriority } from '../models/package.model';
+ import { PackageService } from '../services/package.service';
++import { PackageCardComponent, StatusChangeEvent } from '../components/package-card/package-card.component';
++
++type PriorityFilter = 'ALL' | PackagePriority;
+ 
+ @Component({
+   selector: 'app-home',
+   templateUrl: './home.page.html',
+-  styleUrls: ['./home.page.scss'],
++  styleUrl: './home.page.scss',
++  imports: [
++    IonHeader, IonToolbar, IonTitle, IonSelect, IonSelectOption, IonSearchbar, IonContent,
++    IonList, IonItemSliding, IonItem, IonItemOptions, IonItemOption, PackageCardComponent,
++  ],
+ })
+-export class HomePage implements OnInit {
+-  packages: any[] = [];
+-  filteredPackages: any[] = [];
+-  searchSubject = new Subject<string>();
+-
+-  constructor(private packageService: PackageService) {}
+-
+-  ngOnInit() {
+-    this.packages = this.packageService.getPackages();
+-    this.filteredPackages = this.packages;
+-
+-    this.searchSubject
+-      .pipe(
+-        debounceTime(300),
+-        distinctUntilChanged(),
+-        switchMap((term) =>
+-          of(this.packages.filter((p) => p.trackingCode.toLowerCase().includes(term.toLowerCase())))
+-        )
+-      )
+-      .subscribe((result) => {
+-        this.filteredPackages = result;
+-      });
++export class HomePage {
++  private readonly packageService = inject(PackageService);
++
++  /** Estado de la vista: Signals tipadas (sin suscripciones manuales -> sin fugas de memoria). */
++  readonly searchTerm = signal('');
++  readonly priorityFilter = signal<PriorityFilter>('ALL');
++
++  /**
++   * Estado derivado: se recalcula solo cuando cambian el término, el filtro o la lista del servicio.
++   * El debounce de 300 ms lo aporta [debounce] de ion-searchbar, por lo que no hace falta RxJS.
++   */
++  readonly filteredPackages = computed(() => {
++    const term = this.searchTerm().trim().toLowerCase();
++    const priority = this.priorityFilter();
++    return this.packageService
++      .packages()
++      .filter((p) => (priority === 'ALL' || p.priority === priority) && p.trackingCode.toLowerCase().includes(term));
++  });
++
++  onSearch(event: SearchbarCustomEvent): void {
++    this.searchTerm.set(event.detail.value ?? '');
++  }
++
++  onPriorityChange(event: SelectCustomEvent<PriorityFilter>): void {
++    this.priorityFilter.set(event.detail.value);
+   }
+ 
+-  onSearch(event: any) {
+-    this.searchSubject.next(event.target.value);
++  onStatusChange(event: StatusChangeEvent): void {
++    this.packageService.updateStatus(event.id, event.newStatus);
+   }
+ }

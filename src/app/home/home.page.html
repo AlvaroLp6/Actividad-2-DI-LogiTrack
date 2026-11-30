@@ -1,0 +1,37 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>LogiTrack Express</ion-title>
+    <ion-select slot="end" interface="popover" aria-label="Filtrar por prioridad" [value]="priorityFilter()" (ionChange)="onPriorityChange($event)">
+      <ion-select-option value="ALL">Todas</ion-select-option>
+      <ion-select-option value="CRITICAL">Crítica</ion-select-option>
+      <ion-select-option value="STANDARD">Estándar</ion-select-option>
+      <ion-select-option value="LOW">Baja</ion-select-option>
+    </ion-select>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar aria-label="Buscar paquete por código de seguimiento" placeholder="Buscar código LTK-XXXX-ES" [debounce]="300" (ionInput)="onSearch($event)"></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <p class="sr-only" role="status" aria-live="polite">{{ filteredPackages().length }} paquetes mostrados</p>
+  <ion-list>
+    @for (pkg of filteredPackages(); track pkg.id) {
+      <ion-item-sliding>
+        <ion-item lines="full">
+          <app-package-card [pkg]="pkg" (statusChange)="onStatusChange($event)"></app-package-card>
+        </ion-item>
+        <ion-item-options side="end">
+          <ion-item-option color="success" (click)="onStatusChange({ id: pkg.id, newStatus: 'INSPECTED' })">Inspeccionar</ion-item-option>
+          <ion-item-option color="danger" (click)="onStatusChange({ id: pkg.id, newStatus: 'REJECTED' })">Rechazar</ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+    } @empty {
+      @if (searchTerm() || priorityFilter() !== 'ALL') {
+        <p class="empty">Ningún paquete coincide con los filtros.</p>
+      } @else {
+        <p class="empty">No hay paquetes en la cinta.</p>
+      }
+    }
+  </ion-list>
+</ion-content>
